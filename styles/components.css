@@ -106,6 +106,7 @@ textarea {
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: background-color var(--md-sys-motion-duration-short4) ease,
     box-shadow var(--md-sys-motion-duration-short4) ease,
     transform var(--md-sys-motion-duration-short2) ease,

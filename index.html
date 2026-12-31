@@ -659,42 +659,56 @@
         <!-- Mode Selector -->
         <div class="settings-group">
           <span class="settings-group-label">Mode de sélection forcée</span>
-          <div class="md-segmented" role="group" aria-label="Mode de la console cachée">
+          <div class="console-mode-chips" role="group" aria-label="Mode de la console cachée">
             <button
               id="btn-rig-off"
-              class="md-segmented-btn is-active"
+              class="console-mode-chip md-ripple-host is-active"
               type="button"
               data-rig-mode="off"
               aria-pressed="true"
             >
-              Aléatoire
+              <span class="md-icon chip-check-icon" data-icon="check"></span>
+              <span>Aléatoire</span>
             </button>
             <button
               id="btn-rig-once"
-              class="md-segmented-btn"
+              class="console-mode-chip md-ripple-host"
               type="button"
               data-rig-mode="once"
               aria-pressed="false"
             >
-              Prochain tour
+              <span class="md-icon chip-check-icon" data-icon="check"></span>
+              <span>Prochain tour</span>
+            </button>
+            <button
+              id="btn-rig-pool"
+              class="console-mode-chip md-ripple-host"
+              type="button"
+              data-rig-mode="pool"
+              aria-pressed="false"
+            >
+              <span class="md-icon chip-check-icon" data-icon="check"></span>
+              <span>Parmi sélection</span>
             </button>
             <button
               id="btn-rig-queue"
-              class="md-segmented-btn"
+              class="console-mode-chip md-ripple-host"
               type="button"
               data-rig-mode="queue"
               aria-pressed="false"
             >
-              Séquence
+              <span class="md-icon chip-check-icon" data-icon="check"></span>
+              <span>Séquence</span>
             </button>
             <button
               id="btn-rig-locked"
-              class="md-segmented-btn"
+              class="console-mode-chip md-ripple-host"
               type="button"
               data-rig-mode="locked"
               aria-pressed="false"
             >
-              Verrouillé
+              <span class="md-icon chip-check-icon" data-icon="check"></span>
+              <span>Verrouillé</span>
             </button>
           </div>
         </div>
@@ -720,7 +734,7 @@
 
         <!-- Search & Event Picker -->
         <div class="settings-group">
-          <span class="settings-group-label">Choisir l'événement cible</span>
+          <span id="console-picker-heading" class="settings-group-label">Choisir l'événement cible</span>
           <div class="md-field md-search-pill">
             <span class="md-icon" data-icon="search"></span>
             <input
@@ -732,7 +746,7 @@
           <div id="console-picker-list" class="console-picker-list" role="listbox"></div>
         </div>
 
-        <!-- Realism Toggle -->
+        <!-- Realism & Pool Options -->
         <div class="settings-card">
           <div class="settings-row">
             <div class="settings-row-text">
@@ -741,6 +755,21 @@
             </div>
             <label class="md-switch">
               <input id="switch-natural-offset" type="checkbox" checked />
+              <span class="md-switch-track">
+                <span class="md-switch-thumb">
+                  <span class="md-icon" data-icon="check"></span>
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div id="row-pool-once" class="settings-row" hidden>
+            <div class="settings-row-text">
+              <span class="settings-row-title">Un seul tirage</span>
+              <span class="settings-row-desc">Repasse en aléatoire après un tirage parmi cette sélection</span>
+            </div>
+            <label class="md-switch">
+              <input id="switch-pool-once" type="checkbox" />
               <span class="md-switch-track">
                 <span class="md-switch-thumb">
                   <span class="md-icon" data-icon="check"></span>

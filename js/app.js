@@ -131,8 +131,11 @@ const dom = {
   consoleStatusValue: document.getElementById('console-status-value'),
   consoleQueueChips: document.getElementById('console-queue-chips'),
   btnConsoleClear: document.getElementById('btn-console-clear'),
+  consolePickerHeading: document.getElementById('console-picker-heading'),
   inputConsoleSearch: document.getElementById('input-console-search'),
   consolePickerList: document.getElementById('console-picker-list'),
+  rowPoolOnce: document.getElementById('row-pool-once'),
+  switchPoolOnce: document.getElementById('switch-pool-once'),
   switchNaturalOffset: document.getElementById('switch-natural-offset'),
 
   // Confetti & Snackbar
@@ -335,6 +338,22 @@ function resolveNextTargetIndex(activeEvents) {
     consoleState.targetId = null;
     saveConsoleState(consoleState);
     if (idx !== -1) return idx;
+  }
+
+  if (consoleState.mode === 'pool' && consoleState.poolIds.length > 0) {
+    const poolSet = new Set(consoleState.poolIds);
+    const matchingIndices = [];
+    activeEvents.forEach((evt, idx) => {
+      if (poolSet.has(evt.id)) matchingIndices.push(idx);
+    });
+    if (matchingIndices.length > 0) {
+      const pickedIdx = matchingIndices[cryptoRandomInt(matchingIndices.length)];
+      if (consoleState.poolOnce) {
+        consoleState.mode = 'off';
+        saveConsoleState(consoleState);
+      }
+      return pickedIdx;
+    }
   }
 
   if (consoleState.mode === 'queue' && consoleState.queueIds.length > 0) {
@@ -738,6 +757,22 @@ function renderConsoleUI() {
   });
 
   dom.switchNaturalOffset.checked = consoleState.naturalOffset !== false;
+  dom.rowPoolOnce.hidden = consoleState.mode !== 'pool';
+  dom.switchPoolOnce.checked = Boolean(consoleState.poolOnce);
+  dom.consolePickerHeading.textContent =
+    consoleState.mode === 'pool'
+      ? 'Sélectionner les événements autorisés'
+      : consoleState.mode === 'queue'
+        ? 'Ajouter des événements à la séquence'
+        : "Choisir l'événement cible";
+
+  // Prune IDs that no longer exist in allEvents
+  const existingIds = new Set(allEvents.map((e) => e.id));
+  const cleanedPool = consoleState.poolIds.filter((id) => existingIds.has(id));
+  if (cleanedPool.length !== consoleState.poolIds.length) {
+    consoleState.poolIds = cleanedPool;
+    saveConsoleState(consoleState);
+  }
 
   // Armed status card
   let isArmed = false;
@@ -753,6 +788,41 @@ function renderConsoleUI() {
     } else {
       dom.consoleStatusLabel.textContent = 'Prochain tour';
       dom.consoleStatusValue.textContent = 'Sélectionnez un événement ci-dessous';
+    }
+  } else if (consoleState.mode === 'pool') {
+    const validPool = consoleState.poolIds.filter((id) => activeById.has(id));
+    if (validPool.length > 0) {
+      isArmed = true;
+      const suffix = consoleState.poolOnce ? ' · 1 tirage' : '';
+      dom.consoleStatusLabel.textContent = `Parmi sélection · ${validPool.length} événement${validPool.length > 1 ? 's' : ''}${suffix}`;
+      if (validPool.length === 1) {
+        const only = activeById.get(validPool[0]);
+        dom.consoleStatusValue.textContent = `#${only.index + 1} · ${only.event.label}`;
+      } else {
+        dom.consoleStatusValue.textContent = `Aléatoire parmi ${validPool.length} événements choisis`;
+      }
+      dom.consoleQueueChips.hidden = false;
+
+      validPool.forEach((id) => {
+        const hit = activeById.get(id);
+        const chip = document.createElement('span');
+        chip.className = 'console-queue-chip';
+        chip.innerHTML = `<span>#${hit.index + 1} ${escapeHtml(hit.event.label)}</span>`;
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.setAttribute('aria-label', `Retirer ${hit.event.label} de la sélection`);
+        removeBtn.innerHTML = `<span class="md-icon">${iconSvg('close')}</span>`;
+        removeBtn.addEventListener('click', () => {
+          consoleState.poolIds = consoleState.poolIds.filter((pid) => pid !== id);
+          saveConsoleState(consoleState);
+          renderConsoleUI();
+        });
+        chip.appendChild(removeBtn);
+        dom.consoleQueueChips.appendChild(chip);
+      });
+    } else {
+      dom.consoleStatusLabel.textContent = 'Parmi sélection';
+      dom.consoleStatusValue.textContent = 'Cochez les événements autorisés ci-dessous';
     }
   } else if (consoleState.mode === 'locked') {
     const hit = consoleState.targetId ? activeById.get(consoleState.targetId) : null;
@@ -805,7 +875,11 @@ function renderConsoleUI() {
   }
 
   dom.consoleStatusBox.classList.toggle('is-armed', isArmed);
-  dom.btnConsoleClear.hidden = consoleState.mode === 'off' && !consoleState.targetId && consoleState.queueIds.length === 0;
+  dom.btnConsoleClear.hidden =
+    consoleState.mode === 'off' &&
+    !consoleState.targetId &&
+    consoleState.poolIds.length === 0 &&
+    consoleState.queueIds.length === 0;
 
   // Picker list
   const query = dom.inputConsoleSearch.value.trim().toLowerCase();
@@ -830,19 +904,22 @@ function renderConsoleUI() {
     return;
   }
 
+  const poolSet = new Set(consoleState.poolIds);
   const fragment = document.createDocumentFragment();
   filtered.forEach(({ evt, idx }) => {
     const color = getSliceColor(idx, active.length, settings.palette, effectiveTheme);
     const isSingleSelected =
       (consoleState.mode === 'once' || consoleState.mode === 'locked') &&
       consoleState.targetId === evt.id;
+    const isPoolSelected = consoleState.mode === 'pool' && poolSet.has(evt.id);
     const queuePos = consoleState.mode === 'queue' ? consoleState.queueIds.indexOf(evt.id) : -1;
+    const isRowHighlighted = isSingleSelected || isPoolSelected || queuePos !== -1;
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `console-option${isSingleSelected || queuePos !== -1 ? ' is-selected' : ''}`;
+    btn.className = `console-option${isRowHighlighted ? ' is-selected' : ''}`;
     btn.setAttribute('role', 'option');
-    btn.setAttribute('aria-selected', String(isSingleSelected || queuePos !== -1));
+    btn.setAttribute('aria-selected', String(isRowHighlighted));
 
     const dot = document.createElement('span');
     dot.className = 'event-color-dot';
@@ -861,6 +938,8 @@ function renderConsoleUI() {
     trail.style.fontSize = '18px';
     if (consoleState.mode === 'queue') {
       trail.innerHTML = iconSvg('add_circle');
+    } else if (consoleState.mode === 'pool') {
+      trail.innerHTML = iconSvg(isPoolSelected ? 'check_box' : 'check_box_outline_blank');
     } else {
       trail.innerHTML = iconSvg(isSingleSelected ? 'check_circle' : 'radio_button_unchecked');
     }
@@ -872,6 +951,12 @@ function renderConsoleUI() {
         consoleState.targetId = evt.id;
       } else if (consoleState.mode === 'once' || consoleState.mode === 'locked') {
         consoleState.targetId = evt.id;
+      } else if (consoleState.mode === 'pool') {
+        if (poolSet.has(evt.id)) {
+          consoleState.poolIds = consoleState.poolIds.filter((id) => id !== evt.id);
+        } else {
+          consoleState.poolIds.push(evt.id);
+        }
       } else if (consoleState.mode === 'queue') {
         consoleState.queueIds.push(evt.id);
       }
@@ -1126,12 +1211,19 @@ function bindEvents() {
   dom.btnConsoleClear.addEventListener('click', () => {
     consoleState.mode = 'off';
     consoleState.targetId = null;
+    consoleState.poolIds = [];
     consoleState.queueIds = [];
     saveConsoleState(consoleState);
     renderConsoleUI();
   });
 
   dom.inputConsoleSearch.addEventListener('input', renderConsoleUI);
+
+  dom.switchPoolOnce.addEventListener('change', () => {
+    consoleState.poolOnce = dom.switchPoolOnce.checked;
+    saveConsoleState(consoleState);
+    renderConsoleUI();
+  });
 
   dom.switchNaturalOffset.addEventListener('change', () => {
     consoleState.naturalOffset = dom.switchNaturalOffset.checked;

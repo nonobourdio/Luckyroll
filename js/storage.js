@@ -17,8 +17,10 @@ export const DEFAULT_SETTINGS = {
 };
 
 export const DEFAULT_CONSOLE_STATE = {
-  mode: 'off', // 'off' | 'once' | 'queue' | 'locked'
+  mode: 'off', // 'off' | 'once' | 'pool' | 'queue' | 'locked'
   targetId: null, // event id for 'once' or 'locked'
+  poolIds: [], // unique event ids for 'pool' (random among selected)
+  poolOnce: false, // if true, disarm back to 'off' after one 'pool' spin
   queueIds: [], // ordered array of event ids for 'queue'
   naturalOffset: true
 };
@@ -130,15 +132,17 @@ export function saveHistory(history) {
 export function loadConsoleState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.console);
-    if (!raw) return { ...DEFAULT_CONSOLE_STATE };
+    if (!raw) return { ...DEFAULT_CONSOLE_STATE, poolIds: [], queueIds: [] };
     const parsed = JSON.parse(raw);
     return {
       ...DEFAULT_CONSOLE_STATE,
       ...parsed,
+      poolIds: Array.isArray(parsed.poolIds) ? Array.from(new Set(parsed.poolIds)) : [],
+      poolOnce: Boolean(parsed.poolOnce),
       queueIds: Array.isArray(parsed.queueIds) ? parsed.queueIds : []
     };
   } catch {
-    return { ...DEFAULT_CONSOLE_STATE };
+    return { ...DEFAULT_CONSOLE_STATE, poolIds: [], queueIds: [] };
   }
 }
 

@@ -670,6 +670,54 @@
   max-height: calc(90dvh - 140px);
 }
 
+.console-mode-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.console-mode-chip {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--md-sys-shape-corner-small);
+  border: 1px solid var(--md-sys-color-outline);
+  background-color: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--md-sys-motion-duration-short4) ease,
+    border-color var(--md-sys-motion-duration-short4) ease,
+    color var(--md-sys-motion-duration-short4) ease;
+}
+
+.console-mode-chip:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
+}
+
+.console-mode-chip.is-active {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  border-color: transparent;
+  padding-left: 10px;
+}
+
+.console-mode-chip .chip-check-icon {
+  display: none;
+  font-size: 17px;
+}
+
+.console-mode-chip.is-active .chip-check-icon {
+  display: inline-flex;
+}
+
 .console-status-box {
   padding: 14px 16px;
   border-radius: var(--md-sys-shape-corner-large);
@@ -691,7 +739,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
 }
 
 .console-status-label {
@@ -700,6 +749,8 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
   opacity: 0.85;
+  flex: 1 1 140px;
+  min-width: 0;
 }
 
 .console-status-value {
