@@ -437,6 +437,7 @@ function triggerSpin() {
   });
 
   if (started) {
+    soundEngine.playSpinStart();
     updateSpinControlsAvailability();
   }
 }
