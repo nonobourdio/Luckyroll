@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light" data-palette="ocean">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuckyRoll — Roue de la chance Material 3</title>
+  <meta
+    name="description"
+    content="LuckyRoll est une roue de la chance interactive au design Material 3 pouvant accueillir plus de 100 événements avec gestion avancée et personnalisation."
+  />
+  <meta name="theme-color" content="#006399" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='18' fill='%23006399'/%3E%3Ccircle cx='32' cy='34' r='21' fill='%23F7F9FC'/%3E%3Cpath d='M32 34 L32 13 A21 21 0 0 1 50.19 23.5 Z' fill='%23006399'/%3E%3Cpath d='M32 34 L50.19 23.5 A21 21 0 0 1 50.19 44.5 Z' fill='%2389C4F4'/%3E%3Cpath d='M32 34 L50.19 44.5 A21 21 0 0 1 32 55 Z' fill='%23006B5E'/%3E%3Cpath d='M32 34 L32 55 A21 21 0 0 1 13.81 44.5 Z' fill='%239BDCD0'/%3E%3Cpath d='M32 34 L13.81 44.5 A21 21 0 0 1 13.81 23.5 Z' fill='%232A628F'/%3E%3Cpath d='M32 34 L13.81 23.5 A21 21 0 0 1 32 13 Z' fill='%23D2E4F7'/%3E%3Ccircle cx='32' cy='34' r='6.5' fill='%23F7F9FC' stroke='%23006399' stroke-width='2.5'/%3E%3Cpath d='M32 16 L27 7.5 Q32 5 37 7.5 Z' fill='%23FFDEA6' stroke='%23001D32' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+
+  <!-- Material 3 Typography (with graceful system-ui fallback offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- M3 Top App Bar -->
+    <header class="top-app-bar" role="banner">
+      <div class="app-brand">
+        <div class="app-logo" aria-hidden="true">
+          <span class="md-icon" data-icon="donut_large"></span>
+        </div>
+        <h1 class="app-title">LuckyRoll</h1>
+      </div>
+
+      <nav class="top-bar-actions" aria-label="Navigation principale">
+        <button
+          id="btn-open-events"
+          class="md-chip md-chip-tonal md-ripple-host"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="sheet-events"
+        >
+          <span class="md-icon" data-icon="format_list_bulleted"></span>
+          <span id="chip-events-count">100</span>
+          <span class="chip-label-hide-sm">événements</span>
+        </button>
+
+        <button
+          id="btn-open-history"
+          class="md-icon-btn md-ripple-host"
+          type="button"
+          title="Historique des tirages"
+          aria-label="Historique des tirages"
+          aria-haspopup="dialog"
+          aria-controls="sheet-history"
+        >
+          <span class="md-icon" data-icon="history"></span>
+          <span id="history-badge" class="md-icon-btn-badge" hidden>0</span>
+        </button>
+
+        <button
+          id="btn-toggle-sound"
+          class="md-icon-btn md-ripple-host"
+          type="button"
+          title="Activer ou couper les sons"
+          aria-label="Activer ou couper les sons"
+        >
+          <span id="sound-icon" class="md-icon" data-icon="volume_up"></span>
+        </button>
+
+        <button
+          id="btn-open-settings"
+          class="md-icon-btn md-ripple-host"
+          type="button"
+          title="Paramètres"
+          aria-label="Paramètres"
+          aria-haspopup="dialog"
+          aria-controls="sheet-settings"
+        >
+          <span class="md-icon" data-icon="settings"></span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Wheel Stage -->
+    <main class="main-stage">
+      <!-- Live Pointer Readout Pill -->
+      <div class="ticker-pill" aria-live="polite" aria-atomic="true">
+        <span id="ticker-dot" class="ticker-dot" aria-hidden="true"></span>
+        <span id="ticker-index" class="ticker-index">#1</span>
+        <span id="ticker-label" class="ticker-label">Prêt à tourner</span>
+      </div>
+
+      <!-- Empty / Low Events Warning -->
+      <div id="empty-wheel-banner" class="empty-wheel-banner" role="alert" hidden>
+        <span class="md-icon" data-icon="info"></span>
+        <span>Ajoutez ou réactivez au moins 2 événements pour lancer la roue.</span>
+      </div>
+
+      <!-- High-DPI Wheel Stage -->
+      <section class="wheel-stage" aria-label="Roue de la chance">
+        <!-- Top Physical Spring Flapper / Pointer -->
+        <div class="wheel-pointer-wrap" aria-hidden="true">
+          <svg
+            id="wheel-pointer"
+            class="wheel-pointer"
+            viewBox="0 0 40 48"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M20 45C18.8 45 17.7 44.3 17.1 43.2L4.6 18.8C1.9 13.5 4.2 7 9.6 4.4C16.2 1.2 23.8 1.2 30.4 4.4C35.8 7 38.1 13.5 35.4 18.8L22.9 43.2C22.3 44.3 21.2 45 20 45Z"
+              fill="var(--md-sys-color-primary)"
+              stroke="var(--md-sys-color-surface-container-lowest)"
+              stroke-width="3"
+              stroke-linejoin="round"
+            />
+            <circle cx="20" cy="14" r="5" fill="var(--md-sys-color-on-primary)" />
+          </svg>
+        </div>
+
+        <div class="wheel-surface-frame">
+          <canvas
+            id="wheel-canvas"
+            width="1000"
+            height="1000"
+            aria-label="Roue interactive contenant les événements"
+          ></canvas>
+        </div>
+
+        <!-- Center Spin Hub -->
+        <button
+          id="btn-wheel-center"
+          class="wheel-center-btn md-ripple-host"
+          type="button"
+          title="Lancer la roue"
+          aria-label="Lancer la roue"
+        >
+          <span id="center-btn-icon" class="md-icon" data-icon="play_arrow"></span>
+        </button>
+      </section>
+
+      <!-- Primary Controls Bar -->
+      <div class="controls-bar">
+        <button
+          id="btn-shuffle-wheel"
+          class="md-btn md-btn-tonal md-ripple-host"
+          type="button"
+          title="Mélanger l'ordre des événements"
+        >
+          <span class="md-icon" data-icon="shuffle"></span>
+          <span>Mélanger</span>
+        </button>
+
+        <button
+          id="btn-spin-main"
+          class="md-fab-extended md-ripple-host"
+          type="button"
+        >
+          <span id="spin-btn-icon" class="md-icon" data-icon="casino"></span>
+          <span id="spin-btn-label">Lancer la roue</span>
+        </button>
+
+        <button
+          id="btn-manage-events-quick"
+          class="md-btn md-btn-outlined md-ripple-host"
+          type="button"
+        >
+          <span class="md-icon" data-icon="edit"></span>
+          <span>Événements</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Shared Sheet Backdrop -->
+  <div id="sheet-backdrop" class="md-sheet-backdrop" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       SHEET 1: EVENTS MANAGER (List + Bulk 100-Event Editor)
+       ====================================================================== -->
+  <aside
+    id="sheet-events"
+    class="md-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sheet-events-title"
+    aria-hidden="true"
+  >
+    <div class="md-sheet-header">
+      <h2 id="sheet-events-title" class="md-sheet-title">
+        <span class="md-icon" data-icon="format_list_bulleted"></span>
+        <span>Événements</span>
+      </h2>
+      <button
+        class="md-icon-btn md-ripple-host"
+        type="button"
+        data-close-sheet
+        aria-label="Fermer les événements"
+      >
+        <span class="md-icon" data-icon="close"></span>
+      </button>
+    </div>
+
+    <div class="md-sheet-body">
+      <!-- Mode Switcher: List vs Bulk Text -->
+      <div class="md-segmented" role="group" aria-label="Mode d'édition des événements">
+        <button
+          id="tab-events-list"
+          class="md-segmented-btn is-active"
+          type="button"
+          aria-pressed="true"
+        >
+          <span class="md-icon" data-icon="view_list"></span>
+          <span>Liste (<span id="tab-list-count">100</span>)</span>
+        </button>
+        <button
+          id="tab-events-bulk"
+          class="md-segmented-btn"
+          type="button"
+          aria-pressed="false"
+        >
+          <span class="md-icon" data-icon="notes"></span>
+          <span>Édition en masse</span>
+        </button>
+      </div>
+
+      <!-- Panel A: Interactive Event List -->
+      <div id="panel-events-list" class="events-toolbar">
+        <form id="form-add-event" class="add-event-row" autocomplete="off">
+          <div class="md-field">
+            <span class="md-icon" data-icon="add_circle"></span>
+            <input
+              id="input-add-event"
+              type="text"
+              placeholder="Ajouter un nouvel événement…"
+              maxlength="120"
+            />
+          </div>
+          <button
+            id="btn-add-event"
+            class="md-btn md-btn-filled md-ripple-host"
+            type="submit"
+          >
+            Ajouter
+          </button>
+        </form>
+
+        <div class="md-field md-search-pill">
+          <span class="md-icon" data-icon="search"></span>
+          <input
+            id="input-search-events"
+            type="search"
+            placeholder="Rechercher un événement ou #numéro…"
+          />
+        </div>
+
+        <div class="events-meta-row">
+          <span id="events-active-summary" class="events-count-summary">100 actifs sur 100</span>
+          <div class="events-quick-actions">
+            <button
+              id="btn-reactivate-all"
+              class="md-btn md-btn-text md-btn-compact md-ripple-host"
+              type="button"
+              hidden
+            >
+              Tout réactiver
+            </button>
+            <button
+              id="btn-dedupe-events"
+              class="md-btn md-btn-text md-btn-compact md-ripple-host"
+              type="button"
+              title="Supprimer les doublons"
+            >
+              Dédupliquer
+            </button>
+          </div>
+        </div>
+
+        <div id="event-list-container" class="event-list" role="list"></div>
+      </div>
+
+      <!-- Panel B: Bulk Textarea Editor -->
+      <div id="panel-events-bulk" class="events-toolbar" hidden>
+        <div class="events-meta-row">
+          <span class="settings-row-desc">Un événement par ligne (collez facilement 100+ lignes).</span>
+          <span id="bulk-line-count" class="events-count-summary">100 lignes</span>
+        </div>
+
+        <textarea
+          id="textarea-bulk-events"
+          class="md-textarea"
+          spellcheck="false"
+          aria-label="Liste complète des événements, un par ligne"
+        ></textarea>
+
+        <div class="bulk-actions-row">
+          <button id="btn-apply-bulk" class="md-btn md-btn-filled md-ripple-host" type="button">
+            <span class="md-icon" data-icon="check"></span>
+            <span>Appliquer la liste</span>
+          </button>
+          <button id="btn-preset-default" class="md-btn md-btn-tonal md-ripple-host" type="button">
+            100 par défaut
+          </button>
+          <button id="btn-preset-numbers" class="md-btn md-btn-outlined md-ripple-host" type="button">
+            Numéros 1 à 100
+          </button>
+          <button id="btn-import-txt" class="md-btn md-btn-outlined md-ripple-host" type="button">
+            <span class="md-icon" data-icon="upload_file"></span>
+            <span>Importer</span>
+          </button>
+          <button id="btn-export-txt" class="md-btn md-btn-outlined md-ripple-host" type="button">
+            <span class="md-icon" data-icon="download"></span>
+            <span>Exporter</span>
+          </button>
+          <input id="input-import-file" type="file" accept=".txt,.csv,.json" hidden />
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       SHEET 2: HISTORY
+       ====================================================================== -->
+  <aside
+    id="sheet-history"
+    class="md-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sheet-history-title"
+    aria-hidden="true"
+  >
+    <div class="md-sheet-header">
+      <h2 id="sheet-history-title" class="md-sheet-title">
+        <span class="md-icon" data-icon="history"></span>
+        <span>Historique</span>
+      </h2>
+      <button
+        class="md-icon-btn md-ripple-host"
+        type="button"
+        data-close-sheet
+        aria-label="Fermer l'historique"
+      >
+        <span class="md-icon" data-icon="close"></span>
+      </button>
+    </div>
+
+    <div class="md-sheet-body">
+      <div id="history-list-container" class="history-list"></div>
+    </div>
+
+    <div class="md-sheet-footer">
+      <button id="btn-clear-history" class="md-btn md-btn-text md-ripple-host" type="button">
+        Effacer l'historique
+      </button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       SHEET 3: SETTINGS (With Discreet 5-Tap Version Trigger for Hidden Console)
+       ====================================================================== -->
+  <aside
+    id="sheet-settings"
+    class="md-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sheet-settings-title"
+    aria-hidden="true"
+  >
+    <div class="md-sheet-header">
+      <h2 id="sheet-settings-title" class="md-sheet-title">
+        <span class="md-icon" data-icon="settings"></span>
+        <span>Paramètres</span>
+      </h2>
+      <button
+        class="md-icon-btn md-ripple-host"
+        type="button"
+        data-close-sheet
+        aria-label="Fermer les paramètres"
+      >
+        <span class="md-icon" data-icon="close"></span>
+      </button>
+    </div>
+
+    <div class="md-sheet-body">
+      <!-- Appearance -->
+      <section class="settings-group">
+        <h3 class="settings-group-label">Apparence Material 3</h3>
+        <div class="settings-card">
+          <div class="settings-row settings-row-stack">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Thème</span>
+            </div>
+            <div class="md-segmented" role="group" aria-label="Sélection du thème">
+              <button
+                id="btn-theme-light"
+                class="md-segmented-btn is-active"
+                type="button"
+                data-theme-choice="light"
+                aria-pressed="true"
+              >
+                <span class="md-icon" data-icon="light_mode"></span>
+                <span>Clair</span>
+              </button>
+              <button
+                id="btn-theme-dark"
+                class="md-segmented-btn"
+                type="button"
+                data-theme-choice="dark"
+                aria-pressed="false"
+              >
+                <span class="md-icon" data-icon="dark_mode"></span>
+                <span>Sombre</span>
+              </button>
+              <button
+                id="btn-theme-system"
+                class="md-segmented-btn"
+                type="button"
+                data-theme-choice="system"
+                aria-pressed="false"
+              >
+                <span class="md-icon" data-icon="contrast"></span>
+                <span>Auto</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-row settings-row-stack">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Couleur dynamique</span>
+              <span class="settings-row-desc">Harmonie tonale Material You de l'interface et de la roue</span>
+            </div>
+            <div class="palette-grid" role="group" aria-label="Palette Material You">
+              <button
+                id="btn-palette-ocean"
+                class="palette-swatch is-active"
+                type="button"
+                data-palette-choice="ocean"
+              >
+                <span class="palette-circle" style="background: #006399;">
+                  <span class="md-icon" data-icon="check"></span>
+                </span>
+                <span>Océan</span>
+              </button>
+              <button
+                id="btn-palette-sage"
+                class="palette-swatch"
+                type="button"
+                data-palette-choice="sage"
+              >
+                <span class="palette-circle" style="background: #276a46;">
+                  <span class="md-icon" data-icon="check"></span>
+                </span>
+                <span>Sauge</span>
+              </button>
+              <button
+                id="btn-palette-terracotta"
+                class="palette-swatch"
+                type="button"
+                data-palette-choice="terracotta"
+              >
+                <span class="palette-circle" style="background: #9a402c;">
+                  <span class="md-icon" data-icon="check"></span>
+                </span>
+                <span>Argile</span>
+              </button>
+              <button
+                id="btn-palette-amber"
+                class="palette-swatch"
+                type="button"
+                data-palette-choice="amber"
+              >
+                <span class="palette-circle" style="background: #825500;">
+                  <span class="md-icon" data-icon="check"></span>
+                </span>
+                <span>Ambre</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Spin Behavior -->
+      <section class="settings-group">
+        <h3 class="settings-group-label">Comportement de la roue</h3>
+        <div class="settings-card">
+          <div class="settings-row settings-row-stack">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Durée de rotation</span>
+              <span class="settings-row-desc">Ajustez le temps de décélération de la roue</span>
+            </div>
+            <div class="md-slider-wrap">
+              <input
+                id="slider-spin-duration"
+                class="md-slider"
+                type="range"
+                min="3"
+                max="12"
+                step="0.5"
+                value="6"
+                aria-label="Durée de rotation en secondes"
+              />
+              <span id="slider-duration-value" class="md-slider-value">6 s</span>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Effets sonores</span>
+              <span class="settings-row-desc">Cliquetis mécanique des crans et carillon final</span>
+            </div>
+            <label class="md-switch">
+              <input id="switch-sound" type="checkbox" checked />
+              <span class="md-switch-track">
+                <span class="md-switch-thumb">
+                  <span class="md-icon" data-icon="check"></span>
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Confettis au résultat</span>
+              <span class="settings-row-desc">Célébration visuelle lorsque la roue s'arrête</span>
+            </div>
+            <label class="md-switch">
+              <input id="switch-confetti" type="checkbox" checked />
+              <span class="md-switch-track">
+                <span class="md-switch-thumb">
+                  <span class="md-icon" data-icon="check"></span>
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Retirer l'événement tiré</span>
+              <span class="settings-row-desc">Désactive automatiquement chaque résultat après tirage</span>
+            </div>
+            <label class="md-switch">
+              <input id="switch-remove-winner" type="checkbox" />
+              <span class="md-switch-track">
+                <span class="md-switch-thumb">
+                  <span class="md-icon" data-icon="check"></span>
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Data -->
+      <section class="settings-group">
+        <h3 class="settings-group-label">Données locales</h3>
+        <div class="settings-card">
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Restaurer les 100 événements</span>
+              <span class="settings-row-desc">Remplace la liste actuelle par les 100 exemples d'origine</span>
+            </div>
+            <button id="btn-reset-events" class="md-btn md-btn-outlined md-btn-compact md-ripple-host" type="button">
+              Restaurer
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- About (Discreet 5-tap trigger on Version row) -->
+      <section class="settings-group">
+        <h3 class="settings-group-label">À propos</h3>
+        <div class="settings-card about-card">
+          <button
+            id="btn-version-secret"
+            class="version-trigger"
+            type="button"
+            aria-label="Version de l'application LuckyRoll"
+          >
+            <div class="settings-row-text">
+              <span class="settings-row-title">LuckyRoll</span>
+              <span class="settings-row-desc">Roue interactive Material Design 3</span>
+            </div>
+            <span class="version-badge">v1.0.0</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       DIALOG 1: RESULT CELEBRATION DIALOG
+       ====================================================================== -->
+  <div
+    id="dialog-result"
+    class="md-dialog-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="result-title"
+    aria-hidden="true"
+  >
+    <div class="md-dialog">
+      <div class="result-dialog-content">
+        <div id="result-badge-icon" class="result-badge-icon" aria-hidden="true">
+          <span class="md-icon" data-icon="emoji_events"></span>
+        </div>
+        <span id="result-overline" class="result-overline">Résultat · Événement #1</span>
+        <h2 id="result-title" class="result-title">—</h2>
+      </div>
+      <div class="result-actions">
+        <button id="btn-result-remove" class="md-btn md-btn-text md-ripple-host" type="button">
+          Retirer
+        </button>
+        <button id="btn-result-respin" class="md-btn md-btn-tonal md-ripple-host" type="button">
+          <span class="md-icon" data-icon="refresh"></span>
+          <span>Relancer</span>
+        </button>
+        <button id="btn-result-close" class="md-btn md-btn-filled md-ripple-host" type="button">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       DIALOG 2: HIDDEN OPERATOR CONSOLE (Opened by 5 taps on Version in Settings)
+       ====================================================================== -->
+  <div
+    id="dialog-hidden-console"
+    class="md-dialog-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="console-dialog-title"
+    aria-hidden="true"
+  >
+    <div class="md-dialog md-dialog-wide">
+      <div class="console-header">
+        <div class="console-title-group">
+          <span class="md-icon" data-icon="tune"></span>
+          <h2 id="console-dialog-title" class="console-title">Console opérateur</h2>
+        </div>
+        <button
+          id="btn-close-console"
+          class="md-icon-btn md-ripple-host"
+          type="button"
+          aria-label="Fermer la console"
+        >
+          <span class="md-icon" data-icon="close"></span>
+        </button>
+      </div>
+
+      <div class="console-body">
+        <!-- Mode Selector -->
+        <div class="settings-group">
+          <span class="settings-group-label">Mode de sélection forcée</span>
+          <div class="md-segmented" role="group" aria-label="Mode de la console cachée">
+            <button
+              id="btn-rig-off"
+              class="md-segmented-btn is-active"
+              type="button"
+              data-rig-mode="off"
+              aria-pressed="true"
+            >
+              Aléatoire
+            </button>
+            <button
+              id="btn-rig-once"
+              class="md-segmented-btn"
+              type="button"
+              data-rig-mode="once"
+              aria-pressed="false"
+            >
+              Prochain tour
+            </button>
+            <button
+              id="btn-rig-queue"
+              class="md-segmented-btn"
+              type="button"
+              data-rig-mode="queue"
+              aria-pressed="false"
+            >
+              Séquence
+            </button>
+            <button
+              id="btn-rig-locked"
+              class="md-segmented-btn"
+              type="button"
+              data-rig-mode="locked"
+              aria-pressed="false"
+            >
+              Verrouillé
+            </button>
+          </div>
+        </div>
+
+        <!-- Armed Status Card -->
+        <div id="console-status-box" class="console-status-box">
+          <div class="console-status-top">
+            <span id="console-status-label" class="console-status-label">Statut actuel</span>
+            <button
+              id="btn-console-clear"
+              class="md-btn md-btn-text md-btn-compact md-ripple-host"
+              type="button"
+              hidden
+            >
+              Réinitialiser
+            </button>
+          </div>
+          <div id="console-status-value" class="console-status-value">
+            Tirage 100 % aléatoire
+          </div>
+          <div id="console-queue-chips" class="console-queue-chips" hidden></div>
+        </div>
+
+        <!-- Search & Event Picker -->
+        <div class="settings-group">
+          <span class="settings-group-label">Choisir l'événement cible</span>
+          <div class="md-field md-search-pill">
+            <span class="md-icon" data-icon="search"></span>
+            <input
+              id="input-console-search"
+              type="search"
+              placeholder="Rechercher un événement ou #numéro…"
+            />
+          </div>
+          <div id="console-picker-list" class="console-picker-list" role="listbox"></div>
+        </div>
+
+        <!-- Realism Toggle -->
+        <div class="settings-card">
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Arrêt naturel sur la case</span>
+              <span class="settings-row-desc">Ajoute un léger décalage aléatoire à l'intérieur de la case cible</span>
+            </div>
+            <label class="md-switch">
+              <input id="switch-natural-offset" type="checkbox" checked />
+              <span class="md-switch-track">
+                <span class="md-switch-thumb">
+                  <span class="md-icon" data-icon="check"></span>
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="console-footer">
+        <span class="settings-row-desc">Aucun indice visible sur l'écran principal.</span>
+        <button id="btn-console-done" class="md-btn md-btn-filled md-ripple-host" type="button">
+          Fermer et revenir à la roue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- M3 Snackbar -->
+  <div id="md-snackbar" class="md-snackbar" role="status" aria-live="polite">
+    <span id="snackbar-text"></span>
+    <button id="snackbar-action" class="md-snackbar-action" type="button" hidden></button>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
