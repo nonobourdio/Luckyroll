@@ -236,13 +236,13 @@ function applyAppearance() {
 
   // Update browser theme-color to match M3 surface
   const primaryColors = {
-    ocean: effectiveTheme === 'dark' ? '#101418' : '#0b57d0',
-    sage: effectiveTheme === 'dark' ? '#101511' : '#146c2e',
-    terracotta: effectiveTheme === 'dark' ? '#1a110f' : '#c8372d',
-    amber: effectiveTheme === 'dark' ? '#18130c' : '#b06000'
+    ocean: effectiveTheme === 'dark' ? '#111519' : '#3b72c4',
+    sage: effectiveTheme === 'dark' ? '#111612' : '#3a8458',
+    terracotta: effectiveTheme === 'dark' ? '#1a1210' : '#c95b53',
+    amber: effectiveTheme === 'dark' ? '#18130c' : '#b87424'
   };
   if (dom.themeColorMeta) {
-    dom.themeColorMeta.setAttribute('content', primaryColors[settings.palette] || '#0b57d0');
+    dom.themeColorMeta.setAttribute('content', primaryColors[settings.palette] || '#3b72c4');
   }
 
   dom.themeButtons.forEach((btn) => {
