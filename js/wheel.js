@@ -29,97 +29,97 @@ export function cryptoRandomInt(max) {
 }
 
 /**
- * Soft, luminous Material Design 3 pastel wheel palettes.
- * Built from airy M3 tonal container hues with alternating hue families and
- * high-contrast dark ink typography for crisp legibility across 100+ slices.
+ * Vivid Material Design 3 UI palette wheel colors.
+ * Drawn directly from high-chroma M3 Expressive UI tonal stops (Primary, Secondary,
+ * Tertiary, and semantic accents) with crisp WCAG text contrast in Light & Dark modes.
  */
 const WHEEL_PALETTES = {
   ocean: {
     light: [
-      { bg: '#a8d5ff', fg: '#0a2540' },
-      { bg: '#a3f0df', fg: '#062b24' },
-      { bg: '#ffe699', fg: '#332400' },
-      { bg: '#ffb8b2', fg: '#3d100d' },
-      { bg: '#c7c9ff', fg: '#171a4a' },
-      { bg: '#b4f0be', fg: '#0b2e14' },
-      { bg: '#ffcca3', fg: '#381b00' },
-      { bg: '#ffbcd5', fg: '#3f0e22' }
+      { bg: '#0b57d0', fg: '#ffffff' },
+      { bg: '#7fcfff', fg: '#001d35' },
+      { bg: '#00897b', fg: '#ffffff' },
+      { bg: '#5cf2d6', fg: '#00201c' },
+      { bg: '#f9ab00', fg: '#2b1700' },
+      { bg: '#d93025', fg: '#ffffff' },
+      { bg: '#1e8e3e', fg: '#ffffff' },
+      { bg: '#ff7043', fg: '#2d0a00' }
     ],
     dark: [
-      { bg: '#8ec5fc', fg: '#081e38' },
-      { bg: '#88e2d0', fg: '#04241e' },
-      { bg: '#f7da82', fg: '#2b1e00' },
-      { bg: '#f7a19b', fg: '#380d0b' },
-      { bg: '#a8d4eb', fg: '#0a2230' },
-      { bg: '#9ce2aa', fg: '#092910' },
-      { bg: '#f7b988', fg: '#331700' },
-      { bg: '#f5a4c2', fg: '#3b0b1e' }
+      { bg: '#4285f4', fg: '#ffffff' },
+      { bg: '#7fcfff', fg: '#001d35' },
+      { bg: '#00a896', fg: '#ffffff' },
+      { bg: '#5cf2d6', fg: '#00201c' },
+      { bg: '#ffca28', fg: '#291800' },
+      { bg: '#f25c54', fg: '#ffffff' },
+      { bg: '#34a853', fg: '#ffffff' },
+      { bg: '#ff8a65', fg: '#2e0b00' }
     ]
   },
   sage: {
     light: [
-      { bg: '#aeecc0', fg: '#0a2b14' },
-      { bg: '#a8ebf2', fg: '#06292e' },
-      { bg: '#d6f2a2', fg: '#1b2b04' },
-      { bg: '#ffe8a3', fg: '#302300' },
-      { bg: '#b5dcff', fg: '#0c253d' },
-      { bg: '#ffcab0', fg: '#381808' },
-      { bg: '#a4efe0', fg: '#062923' },
-      { bg: '#fbc5d8', fg: '#3d0f21' }
+      { bg: '#146c2e', fg: '#ffffff' },
+      { bg: '#72e89b', fg: '#00210e' },
+      { bg: '#00838f', fg: '#ffffff' },
+      { bg: '#69ebf5', fg: '#001f24' },
+      { bg: '#2e9e4f', fg: '#ffffff' },
+      { bg: '#c6f05e', fg: '#162400' },
+      { bg: '#f9ab00', fg: '#291800' },
+      { bg: '#ff7043', fg: '#2b0a00' }
     ],
     dark: [
-      { bg: '#96dea9', fg: '#072410' },
-      { bg: '#8edce6', fg: '#042329' },
-      { bg: '#c3e48b', fg: '#172603' },
-      { bg: '#f5db8b', fg: '#2b1e00' },
-      { bg: '#9acaf5', fg: '#091e33' },
-      { bg: '#f5b79a', fg: '#331406' },
-      { bg: '#8ce0cf', fg: '#05241e' },
-      { bg: '#f2aec7', fg: '#380c1d' }
+      { bg: '#34a853', fg: '#ffffff' },
+      { bg: '#7cf0a4', fg: '#00260f' },
+      { bg: '#00acc1', fg: '#ffffff' },
+      { bg: '#70eef8', fg: '#002227' },
+      { bg: '#66bb6a', fg: '#002606' },
+      { bg: '#cbef6b', fg: '#162400' },
+      { bg: '#ffca28', fg: '#291800' },
+      { bg: '#ff8a65', fg: '#2e0b00' }
     ]
   },
   terracotta: {
     light: [
-      { bg: '#ffb8ae', fg: '#3d0f0a' },
-      { bg: '#ffd8a8', fg: '#361c00' },
-      { bg: '#ffbcd4', fg: '#3f0d21' },
-      { bg: '#ffeba3', fg: '#302300' },
-      { bg: '#aeece2', fg: '#062923' },
-      { bg: '#ffc9b9', fg: '#3b140a' },
-      { bg: '#bee3ff', fg: '#0b243b' },
-      { bg: '#c9f0b5', fg: '#132b09' }
+      { bg: '#c8372d', fg: '#ffffff' },
+      { bg: '#ff9e8a', fg: '#3d0700' },
+      { bg: '#e85d04', fg: '#ffffff' },
+      { bg: '#ffd166', fg: '#2b1b00' },
+      { bg: '#d81b60', fg: '#ffffff' },
+      { bg: '#ff8eb6', fg: '#3e001a' },
+      { bg: '#00897b', fg: '#ffffff' },
+      { bg: '#64ebdb', fg: '#00201c' }
     ],
     dark: [
-      { bg: '#f7a196', fg: '#380c07' },
-      { bg: '#f5c78e', fg: '#301800' },
-      { bg: '#f5a6c3', fg: '#3a0b1d' },
-      { bg: '#f5dd89', fg: '#2b1e00' },
-      { bg: '#94dfd3', fg: '#05241e' },
-      { bg: '#f5b6a4', fg: '#361007' },
-      { bg: '#a4d2f5', fg: '#092036' },
-      { bg: '#b4e39d', fg: '#0f2607' }
+      { bg: '#ef5350', fg: '#ffffff' },
+      { bg: '#ffab98', fg: '#410800' },
+      { bg: '#ff7043', fg: '#2c0a00' },
+      { bg: '#ffd54f', fg: '#2b1b00' },
+      { bg: '#ec407a', fg: '#ffffff' },
+      { bg: '#ff94b8', fg: '#3d0019' },
+      { bg: '#00a896', fg: '#ffffff' },
+      { bg: '#64ebdb', fg: '#00201c' }
     ]
   },
   amber: {
     light: [
-      { bg: '#ffd699', fg: '#361e00' },
-      { bg: '#fff0a8', fg: '#302500' },
-      { bg: '#a6ecf5', fg: '#06292e' },
-      { bg: '#ffc3b0', fg: '#3b1408' },
-      { bg: '#b9f0b8', fg: '#0b2e0d' },
-      { bg: '#b8d9ff', fg: '#0b243d' },
-      { bg: '#ffccdf', fg: '#3f0e21' },
-      { bg: '#d8f2a6', fg: '#1b2b04' }
+      { bg: '#e67c00', fg: '#ffffff' },
+      { bg: '#ffd54f', fg: '#2b1b00' },
+      { bg: '#00838f', fg: '#ffffff' },
+      { bg: '#5ceaf5', fg: '#002024' },
+      { bg: '#d93025', fg: '#ffffff' },
+      { bg: '#ffab40', fg: '#2b1400' },
+      { bg: '#1e8e3e', fg: '#ffffff' },
+      { bg: '#86ee9e', fg: '#00220d' }
     ],
     dark: [
-      { bg: '#f5c47e', fg: '#2e1800' },
-      { bg: '#f5e28c', fg: '#2b2000' },
-      { bg: '#8cdfe8', fg: '#042329' },
-      { bg: '#f5ae98', fg: '#361006' },
-      { bg: '#9fe29e', fg: '#08260a' },
-      { bg: '#9ec8f5', fg: '#091e33' },
-      { bg: '#f5b4cd', fg: '#380b1d' },
-      { bg: '#c4e48d', fg: '#172603' }
+      { bg: '#fb8c00', fg: '#261100' },
+      { bg: '#ffd54f', fg: '#2b1b00' },
+      { bg: '#00acc1', fg: '#ffffff' },
+      { bg: '#69eef8', fg: '#002024' },
+      { bg: '#ef5350', fg: '#ffffff' },
+      { bg: '#ffb74d', fg: '#2b1400' },
+      { bg: '#34a853', fg: '#ffffff' },
+      { bg: '#86ee9e', fg: '#00220d' }
     ]
   }
 };
@@ -320,8 +320,8 @@ export class LuckyWheel {
     const maxTextPx = Math.max(40, outerTextRadius - innerTextRadius);
 
     // 1. Draw all slices
-    const strokeWidth = count > 80 ? 1.2 * scale : 2 * scale;
-    const separatorColor = isDark ? 'rgba(16, 20, 24, 0.55)' : 'rgba(255, 255, 255, 0.9)';
+    const strokeWidth = count > 80 ? 1.15 * scale : 2 * scale;
+    const separatorColor = isDark ? 'rgba(10, 14, 18, 0.35)' : 'rgba(255, 255, 255, 0.78)';
 
     for (let i = 0; i < count; i++) {
       const startAngle = i * sliceAngle;
